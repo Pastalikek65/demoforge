@@ -125,6 +125,10 @@ jobs:
           if (-not (Get-Command ffmpeg -ErrorAction SilentlyContinue)) {
             choco install ffmpeg --no-progress -y
           }
+          $ffmpeg = (Get-Command ffmpeg.exe -CommandType Application -ErrorAction Stop | Select-Object -First 1).Source
+          & $ffmpeg -version
+          if ($LASTEXITCODE -ne 0) { throw "FFmpeg verification failed" }
+          "DEMOFORGE_FFMPEG=$ffmpeg" >> $env:GITHUB_ENV
       - run: npm run typecheck
       - run: npm run build
       - name: Windows full suite
